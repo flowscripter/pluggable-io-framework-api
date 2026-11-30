@@ -6,7 +6,7 @@
 [![docs](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework-api/badges/docs.svg)](https://flowscripter.github.io/pluggable-io-framework-api/index.html)
 [![license](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework-api/badges/license.svg)](https://github.com/flowscripter/pluggable-io-framework-api/blob/main/LICENSE)
 
-> API for the [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
+> API for [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 
 ## Usage
 
