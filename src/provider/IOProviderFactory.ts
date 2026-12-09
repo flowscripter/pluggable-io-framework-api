@@ -47,6 +47,17 @@ export interface IOProviderFactory<
    * Every field a location for this protocol can carry: connection info,
    * entry address (`path`, optional `filename`, optional `pattern`) and
    * credentials. Secret fields are marked with `.meta({ secret: true })`.
+   *
+   * Field-name convention for the entry address:
+   *
+   * - `path` is the container path (a directory or prefix).
+   * - `filename` names a single entry within `path`.
+   * - `pattern` is a glob matching entries within `path`.
+   *
+   * A schema without these fields (for example one with only `url`) always
+   * addresses an entry. CLIs rely on these names to shape location prompts
+   * per command: dropping `pattern` where a command takes no pattern, and
+   * requiring `filename` where a command takes only an entry.
    */
   readonly locationSchema: ZodType<TLocation>;
 
