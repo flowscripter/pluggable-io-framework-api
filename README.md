@@ -29,7 +29,9 @@ using the exported extension point constants.
 Key exports:
 
 - `IOProviderFactory` - declares a provider's `protocol`, `PayloadKind`, location/config/property
-  Zod schemas, and turns a location into provider config plus a `LocationTarget`.
+  Zod schemas, and turns a location into provider config plus a `LocationTarget`. A
+  `locationSchema` names its entry address fields `path`, `filename` and `pattern` (see the
+  `locationSchema` docs for the convention CLIs rely on).
 - `IOProvider` - a configured source/sink: streams, properties, listing and optional multipart,
   direct-transfer and resume support.
 - `Item`, `JsPayload`, `NativePayload`, `PayloadKind` - the stream unit and its payload kinds.
