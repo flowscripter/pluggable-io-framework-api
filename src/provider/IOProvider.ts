@@ -125,4 +125,31 @@ export interface IOProvider<K extends PayloadKind = PayloadKind> {
   readonly supportsRecursiveDirectTransfer?: boolean;
   directCopy?(sourcePath: string, destPath: string, telemetry?: TransferTelemetry): Promise<void>;
   directMove?(sourcePath: string, destPath: string, telemetry?: TransferTelemetry): Promise<void>;
+
+  /**
+   * Returns a locator for the entry at `path` that a native tool (ffprobe,
+   * mediainfo, exiftool, ...) can open itself, so no bytes pass through this
+   * process:
+   *
+   * - `file:` - an absolute local filesystem path.
+   * - `s3:` - a presigned `https://` URL, valid for `expiresInSec` seconds
+   *   (provider default when omitted). With `write: true` it is presigned for
+   *   `PUT` instead of `GET`.
+   * - `http(s):` - the entry's URL itself.
+   *
+   * Resolves to `undefined` when the provider has no such locator for this
+   * entry or access mode (for example a native-only backend, or a write to a
+   * read-only protocol). Callers then fall back to serving the entry through
+   * `io-gateway-http`. Omitted by providers that never have one, which
+   * callers treat the same as `undefined`.
+   *
+   * A presigned URL passed in a child process's argv is visible to other
+   * local users through `ps`; callers that must not expose it should use the
+   * gateway instead. An `https://` locator also needs a tool built with TLS
+   * support, whereas the gateway serves plain HTTP on loopback.
+   */
+  getNativeLocator?(
+    path: string,
+    opts?: { write?: boolean; expiresInSec?: number },
+  ): Promise<string | undefined>;
 }

@@ -39,6 +39,28 @@ describe("IOProvider contract", () => {
     expect(minimal.createContainer).toBeUndefined();
     expect(minimal.joinKey).toBeUndefined();
     expect(minimal.getMultipartWriter).toBeUndefined();
+    expect(minimal.getNativeLocator).toBeUndefined();
+  });
+
+  test("getNativeLocator returns a locator or undefined for the gateway fallback", async () => {
+    const provider: IOProvider<PayloadKind.Js> = {
+      kind: PayloadKind.Js,
+      async [Symbol.asyncDispose]() {},
+      getProperties: async () => entryProperties(undefined),
+      getReadableStream: async () => ({ kind: PayloadKind.Js, stream: new ReadableStream() }),
+      getWritableStream: async () => ({ kind: PayloadKind.Js, stream: new WritableStream() }),
+      getNativeLocator: async (path, opts) =>
+        opts?.write
+          ? undefined
+          : `https://example.com/${path}?expires=${opts?.expiresInSec ?? 900}`,
+    };
+    expect(await provider.getNativeLocator?.("a.mp4")).toBe(
+      "https://example.com/a.mp4?expires=900",
+    );
+    expect(await provider.getNativeLocator?.("a.mp4", { expiresInSec: 60 })).toBe(
+      "https://example.com/a.mp4?expires=60",
+    );
+    expect(await provider.getNativeLocator?.("a.mp4", { write: true })).toBeUndefined();
   });
 
   test("a writable's resume token reopens the write at the committed offset", async () => {

@@ -33,7 +33,7 @@ Key exports:
   `locationSchema` names its entry address fields `path`, `filename` and `pattern` (see the
   `locationSchema` docs for the convention CLIs rely on).
 - `IOProvider` - a configured source/sink: streams, properties, listing and optional multipart,
-  direct-transfer and resume support.
+  direct-transfer and resume support, plus an optional native locator (see below).
 - `Item`, `JsPayload`, `NativePayload`, `PayloadKind` - the stream unit and its payload kinds.
 - `StreamHandle` plus capability interfaces and guards (`RangeReadable`, `Seekable`,
   `BufferProvider`, `FillReadable`, `ResumableWritable`, ...).
@@ -75,6 +75,29 @@ classDiagram
     Entry "1" --> "*" Item : streamed as
     Part "1" --> "*" Item : streamed as
 ```
+
+## Native Locators
+
+`IOProvider.getNativeLocator(path, { write?, expiresInSec? })` is optional. It returns
+something a native tool such as ffprobe, mediainfo or exiftool can open itself, so no bytes
+pass through the host process:
+
+| Protocol   | Locator                                                              |
+| ---------- | -------------------------------------------------------------------- |
+| `file:`    | an absolute local path                                               |
+| `s3:`      | a presigned `https://` URL (presigned for `PUT` when `write` is set) |
+| `http(s):` | the entry's URL                                                      |
+
+It resolves to `undefined` when the provider has no locator for that entry or access mode,
+and providers without one omit the method. In both cases callers fall back to serving the
+entry through [io-gateway-http](https://github.com/flowscripter/io-gateway-http).
+
+Caveats:
+
+- A presigned URL passed in a child process's arguments is visible to other local users
+  through `ps`. Use the gateway when that matters.
+- An `https://` locator needs a tool built with TLS support. The gateway serves plain HTTP
+  on loopback, so it works with any build.
 
 See [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 for full documentation.
