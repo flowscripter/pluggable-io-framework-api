@@ -21,35 +21,35 @@ Provider plugin authors should depend on this package (not the full
 }
 ```
 
-A plugin registers an `IOProviderFactory` (and optionally
-`PayloadConverter`s) via
+A plugin registers an [`IOProviderFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProviderFactory.html) (and optionally
+[`PayloadConverter`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/PayloadConverter.html)s) via
 [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
 using the exported extension point constants.
 
 Key exports:
 
-- `IOProviderFactory` - declares a provider's `protocol`, `PayloadKind`, location/config/property
-  Zod schemas, and turns a location into provider config plus a `LocationTarget`. A
+- [`IOProviderFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProviderFactory.html) - declares a provider's `protocol`, [`PayloadKind`](https://flowscripter.github.io/pluggable-io-framework-api/enums/PayloadKind.html), location/config/property
+  Zod schemas, and turns a location into provider config plus a [`LocationTarget`](https://flowscripter.github.io/pluggable-io-framework-api/types/LocationTarget.html). A
   `locationSchema` names its entry address fields `path`, `filename` and `pattern` (see the
   `locationSchema` docs for the convention CLIs rely on).
-- `IOProvider` - a configured source/sink: streams, properties, listing and optional multipart,
+- [`IOProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProvider.html) - a configured source/sink: streams, properties, listing and optional multipart,
   direct-transfer and resume support, plus an optional native locator (see below).
-- `Item`, `JsPayload`, `NativePayload`, `PayloadKind` - the stream unit and its payload kinds.
-- `StreamHandle` plus capability interfaces and guards (`RangeReadable`, `Seekable`,
-  `BufferProvider`, `FillReadable`, `ResumableWritable`, ...).
-- `ProviderContext`/`ProviderResolver`, `PayloadConverter`, `TelemetryHooks`,
-  `TransientIOError`/`PermanentIOError`.
+- [`Item`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/Item.html), [`JsPayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/JsPayload.html), [`NativePayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/NativePayload.html), [`PayloadKind`](https://flowscripter.github.io/pluggable-io-framework-api/enums/PayloadKind.html) - the stream unit and its payload kinds.
+- [`StreamHandle`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/StreamHandle.html) plus capability interfaces and guards ([`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html), [`Seekable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/Seekable.html),
+  [`BufferProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/BufferProvider.html), [`FillReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/FillReadable.html), [`ResumableWritable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ResumableWritable.html), ...).
+- [`ProviderContext`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ProviderContext.html)/[`ProviderResolver`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ProviderResolver.html), [`PayloadConverter`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/PayloadConverter.html), [`TelemetryHooks`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/TelemetryHooks.html),
+  [`TransientIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/TransientIOError.html)/[`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html).
 
 ## Entries, Items and Parts
 
 - An **entry** is a single stored thing a provider addresses by key: a file,
-  an object, an HTTP resource. Its metadata is `EntryProperties`. Entries
-  live in **containers** (directories, prefixes), and a `LocationTarget`
+  an object, an HTTP resource. Its metadata is [`EntryProperties`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/EntryProperties.html). Entries
+  live in **containers** (directories, prefixes), and a [`LocationTarget`](https://flowscripter.github.io/pluggable-io-framework-api/types/LocationTarget.html)
   names an entry, a container or a pattern of entries.
 - An **item** is the unit a stream carries: optional attributes plus a
-  payload (`JsPayload` or `NativePayload`). Reading an entry through a
-  `StreamHandle` yields a sequence of items; writing items to a writable
-  `StreamHandle` produces an entry. One entry is usually many items.
+  payload ([`JsPayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/JsPayload.html) or [`NativePayload`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/NativePayload.html)). Reading an entry through a
+  [`StreamHandle`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/StreamHandle.html) yields a sequence of items; writing items to a writable
+  [`StreamHandle`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/StreamHandle.html) produces an entry. One entry is usually many items.
 - A **part** is one byte range of an entry in a multipart transfer: an
   `index`, an `offset` and its own stream of items. An entry is split into
   parts so they can be transferred concurrently and reassembled by the
