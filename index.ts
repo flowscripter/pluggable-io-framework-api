@@ -9,6 +9,7 @@ export * from "./src/decorator/StreamOpenerDecorator.ts";
 export * from "./src/provider/EntryProperties.ts";
 export * from "./src/error/PermanentIOError.ts";
 export * from "./src/error/TransientIOError.ts";
+export * from "./src/gateway/IOGateway.ts";
 export * from "./src/provider/IOProvider.ts";
 export * from "./src/provider/IOProviderFactory.ts";
 export * from "./src/item/Item.ts";

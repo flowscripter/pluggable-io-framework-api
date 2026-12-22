@@ -102,6 +102,27 @@ Caveats:
 See [pluggable-io-framework](https://github.com/flowscripter/pluggable-io-framework)
 for full documentation.
 
+## Gateways
+
+When `getNativeLocator` gives `undefined`, a host serves the entry to a native tool through a
+gateway instead. A gateway is a plugin that registers an [`IOGatewayFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOGatewayFactory.html) under
+[`PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT`](https://flowscripter.github.io/pluggable-io-framework-api/variables/PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT.html). The host picks a factory by its
+`id` and starts it to get an [`IOGateway`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOGateway.html).
+
+`IOGateway.grantLocation(resolver, location, { scope })` resolves the location through a
+[`ProviderResolver`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ProviderResolver.html) and returns an [`IOGatewayGrant`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOGatewayGrant.html), which owns that provider. The scope is
+`read` or `read-write`. A grant gives:
+
+- `locator`: what a tool opens for the grant's root, a container or a single entry
+- `locatorFor(path)`: the locator for a path below a container root
+- `settled()`: the [`IOGatewayWriteResult`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOGatewayWriteResult.html) of each write and delete, once they finish
+- `revoke()`: stops serving the grant and disposes its provider
+
+`IOGateway.close()` revokes every open grant. A gateway's `locatorKind` says whether its
+locators are URLs (`url`) or local paths (`path`). The contract names no HTTP type;
+[io-gateway-http](https://github.com/flowscripter/io-gateway-http) is the HTTP
+implementation.
+
 ## Development
 
 Install dependencies:
