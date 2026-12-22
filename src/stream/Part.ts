@@ -11,6 +11,7 @@ export interface Part<K extends PayloadKind = PayloadKind> {
   readonly index: number;
   readonly offset: number;
   readonly kind: K;
-  readonly stream: ReadableStream<ItemOfKind<K>> | WritableStream<ItemOfKind<K>>;
+  readonly stream:
+    ReadableStream<ItemOfKind<K>> | WritableStream<ItemOfKind<K>>;
   complete(): Promise<void>;
 }

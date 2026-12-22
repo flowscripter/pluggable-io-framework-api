@@ -5,7 +5,9 @@ import type { PayloadOfKind } from "./payload/PayloadOfKind.ts";
  * Opaque item attributes. `discontinuity` is the one reserved framework key:
  * set by the engine on the first item after an unbounded source reconnects.
  */
-export type ItemAttributes = Readonly<{ discontinuity?: boolean } & Record<string, unknown>>;
+export type ItemAttributes = Readonly<
+  { discontinuity?: boolean } & Record<string, unknown>
+>;
 
 /**
  * The unit carried by a stream: optional attributes plus a payload

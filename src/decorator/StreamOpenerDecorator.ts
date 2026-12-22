@@ -9,4 +9,6 @@ import type { StreamHandle } from "../stream/StreamHandle.ts";
 export type StreamOpenerDecorator<
   K extends PayloadKind = PayloadKind,
   C extends object = object,
-> = (open: () => Promise<StreamHandle<K>>) => () => Promise<StreamHandle<K> & C>;
+> = (
+  open: () => Promise<StreamHandle<K>>,
+) => () => Promise<StreamHandle<K> & C>;

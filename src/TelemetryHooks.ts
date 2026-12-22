@@ -34,6 +34,13 @@ export interface TelemetryHooks {
    * `atBytes` is the number of bytes transferred before the gap; `attempt`
    * is the consecutive reconnect attempt.
    */
-  onGap?(operationId: string, event: { atBytes: number; attempt: number }): void;
-  onMetric?(event: { name: string; value: number; tags?: Record<string, string> }): void;
+  onGap?(
+    operationId: string,
+    event: { atBytes: number; attempt: number },
+  ): void;
+  onMetric?(event: {
+    name: string;
+    value: number;
+    tags?: Record<string, string>;
+  }): void;
 }

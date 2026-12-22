@@ -19,13 +19,16 @@ interface FakeGrant extends IOGatewayGrant {
   revoked: boolean;
 }
 
-function createFakeGateway(config: FakeConfig): IOGateway & { grants: FakeGrant[] } {
+function createFakeGateway(
+  config: FakeConfig,
+): IOGateway & { grants: FakeGrant[] } {
   const grants: FakeGrant[] = [];
   return {
     locatorKind: "url",
     grants,
     async grantLocation(resolver, location, options) {
-      const { provider, target } = await resolver.createProviderForLocation(location);
+      const { provider, target } =
+        await resolver.createProviderForLocation(location);
       const root = target.kind === "pattern" ? target.containerKey : target.key;
       const isEntry = target.kind === "entry";
       const results: IOGatewayWriteResult[] = [];
@@ -47,10 +50,18 @@ function createFakeGateway(config: FakeConfig): IOGateway & { grants: FakeGrant[
         },
         async write(path, text) {
           if (options.scope !== "read-write") {
-            results.push({ operation: "write", path, error: new Error("read-only grant") });
+            results.push({
+              operation: "write",
+              path,
+              error: new Error("read-only grant"),
+            });
             return;
           }
-          await writeEntry(provider as IOProvider<PayloadKind.Js>, `${root}/${path}`, text);
+          await writeEntry(
+            provider as IOProvider<PayloadKind.Js>,
+            `${root}/${path}`,
+            text,
+          );
           results.push({ operation: "write", path });
         },
       };
@@ -93,26 +104,36 @@ describe("IOGateway contract", () => {
   });
 
   test("a container grant round-trips locatorFor, settled, revoke and close", async () => {
-    const gateway = (await fakeFactory.start({ prefix: "http://gw" })) as ReturnType<
-      typeof createFakeGateway
-    >;
+    const gateway = (await fakeFactory.start({
+      prefix: "http://gw",
+    })) as ReturnType<typeof createFakeGateway>;
     expect(gateway.locatorKind).toBe("url");
 
-    const grant = (await gateway.grantLocation(exampleContext.resolver, "example://b/dir", {
-      scope: "read-write",
-    })) as FakeGrant;
+    const grant = (await gateway.grantLocation(
+      exampleContext.resolver,
+      "example://b/dir",
+      {
+        scope: "read-write",
+      },
+    )) as FakeGrant;
     expect(grant.locator).toBe("http://gw/0/dir");
     expect(grant.locatorFor("a.txt")).toBe("http://gw/0/dir/a.txt");
 
     await grant.write("a.txt", "hello");
-    expect(await grant.settled()).toEqual([{ operation: "write", path: "a.txt" }]);
+    expect(await grant.settled()).toEqual([
+      { operation: "write", path: "a.txt" },
+    ]);
 
     await grant.revoke();
     expect(grant.revoked).toBe(true);
 
-    const second = (await gateway.grantLocation(exampleContext.resolver, "example://b/other", {
-      scope: "read",
-    })) as FakeGrant;
+    const second = (await gateway.grantLocation(
+      exampleContext.resolver,
+      "example://b/other",
+      {
+        scope: "read",
+      },
+    )) as FakeGrant;
     await second.write("b.txt", "nope");
     const [result] = await second.settled();
     expect(result?.operation).toBe("write");
@@ -126,11 +147,17 @@ describe("IOGateway contract", () => {
     const gateway = await fakeFactory.start({ prefix: "http://gw" });
     const resolver = {
       async createProviderForLocation(location: string) {
-        const resolved = await exampleContext.resolver.createProviderForLocation(location);
-        return { ...resolved, target: { kind: "entry" as const, key: "dir/a.txt" } };
+        const resolved =
+          await exampleContext.resolver.createProviderForLocation(location);
+        return {
+          ...resolved,
+          target: { kind: "entry" as const, key: "dir/a.txt" },
+        };
       },
     };
-    const grant = await gateway.grantLocation(resolver, "example://b/dir", { scope: "read" });
+    const grant = await gateway.grantLocation(resolver, "example://b/dir", {
+      scope: "read",
+    });
     expect(grant.locator).toBe("http://gw/0/dir/a.txt");
     expect(() => grant.locatorFor("x")).toThrow();
     await gateway.close();

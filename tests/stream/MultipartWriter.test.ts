@@ -16,7 +16,10 @@ function part(index: number, text: string): Part<PayloadKind.Js> {
     stream: new ReadableStream<Item<PayloadKind.Js>>({
       start(controller) {
         controller.enqueue({
-          payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+          payload: {
+            kind: PayloadKind.Js,
+            data: new TextEncoder().encode(text),
+          },
         });
         controller.close();
       },
@@ -33,10 +36,15 @@ function makeWriter(
   return {
     async write(parts) {
       for await (const next of parts) {
-        const reader = (next.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+        const reader = (
+          next.stream as ReadableStream<Item<PayloadKind.Js>>
+        ).getReader();
         const { value } = await reader.read();
         if (!known.has(next.index)) {
-          committed.set(next.index, new TextDecoder().decode(value?.payload.data));
+          committed.set(
+            next.index,
+            new TextDecoder().decode(value?.payload.data),
+          );
           known.add(next.index);
         }
         await next.complete();

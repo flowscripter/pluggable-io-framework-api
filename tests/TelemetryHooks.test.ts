@@ -6,7 +6,8 @@ describe("TelemetryHooks", () => {
     const events: unknown[] = [];
     const hooks: TelemetryHooks = {
       onProgress: (event) => events.push(event.entriesProcessed),
-      onGap: (operationId, event) => events.push([operationId, event.atBytes, event.attempt]),
+      onGap: (operationId, event) =>
+        events.push([operationId, event.atBytes, event.attempt]),
     };
     hooks.onProgress?.({
       operationId: "op",

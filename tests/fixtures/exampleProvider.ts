@@ -34,7 +34,9 @@ interface StoredEntry {
   properties: Record<string, unknown>;
 }
 
-export function entryProperties(entry: StoredEntry | undefined): EntryProperties {
+export function entryProperties(
+  entry: StoredEntry | undefined,
+): EntryProperties {
   return {
     size: entry?.data.length,
     lastModified: entry?.lastModified,
@@ -44,7 +46,9 @@ export function entryProperties(entry: StoredEntry | undefined): EntryProperties
   };
 }
 
-function createExampleProvider(_config: ExampleConfig): IOProvider<PayloadKind.Js> {
+function createExampleProvider(
+  _config: ExampleConfig,
+): IOProvider<PayloadKind.Js> {
   const store = new Map<string, StoredEntry>();
   return {
     kind: PayloadKind.Js,
@@ -62,7 +66,9 @@ function createExampleProvider(_config: ExampleConfig): IOProvider<PayloadKind.J
       if (!entry) {
         throw new Error(`no entry at ${path}`);
       }
-      const properties = exampleSettablePropertySchema.parse(changes.properties ?? {});
+      const properties = exampleSettablePropertySchema.parse(
+        changes.properties ?? {},
+      );
       store.set(path, {
         ...entry,
         lastModified: changes.lastModified ?? entry.lastModified,
@@ -91,12 +97,15 @@ function createExampleProvider(_config: ExampleConfig): IOProvider<PayloadKind.J
       };
     },
     async getWritableStream(path: string, opts?: { resume?: ResumeToken }) {
-      const startOffset = opts?.resume ? (store.get(path)?.data.length ?? 0) : 0;
+      const startOffset = opts?.resume
+        ? (store.get(path)?.data.length ?? 0)
+        : 0;
       const chunks: Uint8Array[] = opts?.resume
         ? [store.get(path)?.data.subarray(0, startOffset) ?? new Uint8Array()]
         : [];
       let committed = startOffset;
-      const handle: StreamHandle<PayloadKind.Js> & ResumableWritable & { startOffset: number } = {
+      const handle: StreamHandle<PayloadKind.Js> &
+        ResumableWritable & { startOffset: number } = {
         kind: PayloadKind.Js,
         startOffset,
         resumeToken: () => ({ offset: committed, state: { path } }),
@@ -113,7 +122,11 @@ function createExampleProvider(_config: ExampleConfig): IOProvider<PayloadKind.J
   };
 }
 
-export const exampleFactory: IOProviderFactory<ExampleConfig, PayloadKind.Js, ExampleLocation> = {
+export const exampleFactory: IOProviderFactory<
+  ExampleConfig,
+  PayloadKind.Js,
+  ExampleLocation
+> = {
   protocol: "example",
   kind: PayloadKind.Js,
   readPayloadTypes: [BYTES_PAYLOAD_TYPE],
@@ -132,7 +145,11 @@ export const exampleFactory: IOProviderFactory<ExampleConfig, PayloadKind.Js, Ex
     if (location.filename !== undefined) {
       target = { kind: "entry", key: `${location.path}/${location.filename}` };
     } else if (location.pattern !== undefined) {
-      target = { kind: "pattern", containerKey: location.path, pattern: location.pattern };
+      target = {
+        kind: "pattern",
+        containerKey: location.path,
+        pattern: location.pattern,
+      };
     } else {
       target = { kind: "container", key: location.path };
     }
@@ -146,16 +163,29 @@ export const exampleFactory: IOProviderFactory<ExampleConfig, PayloadKind.Js, Ex
 export const exampleContext: ProviderContext = {
   resolver: {
     async createProviderForLocation(location) {
-      const parsed = exampleLocationSchema.parse(exampleFactory.parseLocationString(location));
+      const parsed = exampleLocationSchema.parse(
+        exampleFactory.parseLocationString(location),
+      );
       const { config, target } = exampleFactory.toProviderInputs(parsed);
-      return { provider: await exampleFactory.createProvider(config, exampleContext), target };
+      return {
+        provider: await exampleFactory.createProvider(config, exampleContext),
+        target,
+      };
     },
   },
 };
 
-export async function writeEntry(provider: IOProvider<PayloadKind.Js>, path: string, text: string) {
+export async function writeEntry(
+  provider: IOProvider<PayloadKind.Js>,
+  path: string,
+  text: string,
+) {
   const writable = await provider.getWritableStream(path);
-  const writer = (writable.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
-  await writer.write({ payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) } });
+  const writer = (
+    writable.stream as WritableStream<Item<PayloadKind.Js>>
+  ).getWriter();
+  await writer.write({
+    payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+  });
   await writer.close();
 }

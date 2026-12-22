@@ -53,7 +53,11 @@ describe("isBufferProvider", () => {
 
   test("lease acquire, fill and commit round trip", async () => {
     const log: string[] = [];
-    const sink = { ...nativeHandle, domain: HOST_DOMAIN, acquire: async () => createLease(log) };
+    const sink = {
+      ...nativeHandle,
+      domain: HOST_DOMAIN,
+      acquire: async () => createLease(log),
+    };
     const fill: FillReadable = {
       domains: [HOST_DOMAIN],
       async readInto(lease) {

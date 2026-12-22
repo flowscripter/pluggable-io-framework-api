@@ -10,4 +10,8 @@
 export type LocationTarget =
   | { readonly kind: "entry"; readonly key: string }
   | { readonly kind: "container"; readonly key: string }
-  | { readonly kind: "pattern"; readonly containerKey: string; readonly pattern: string };
+  | {
+      readonly kind: "pattern";
+      readonly containerKey: string;
+      readonly pattern: string;
+    };

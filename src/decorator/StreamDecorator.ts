@@ -9,6 +9,7 @@ import type { StreamHandle } from "../stream/StreamHandle.ts";
  * needed. Where a handle arrives already decorated by unknown/dynamic
  * decorators, use the capability `is*` type guards instead.
  */
-export type StreamDecorator<K extends PayloadKind = PayloadKind, C extends object = object> = (
-  handle: StreamHandle<K>,
-) => StreamHandle<K> & C;
+export type StreamDecorator<
+  K extends PayloadKind = PayloadKind,
+  C extends object = object,
+> = (handle: StreamHandle<K>) => StreamHandle<K> & C;

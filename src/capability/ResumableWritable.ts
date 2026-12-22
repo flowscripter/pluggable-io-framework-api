@@ -21,6 +21,10 @@ export interface ResumableWritable {
   resumeToken(): ResumeToken | undefined;
 }
 
-export function isResumableWritable<T extends object>(writer: T): writer is T & ResumableWritable {
-  return typeof (writer as Partial<ResumableWritable>).resumeToken === "function";
+export function isResumableWritable<T extends object>(
+  writer: T,
+): writer is T & ResumableWritable {
+  return (
+    typeof (writer as Partial<ResumableWritable>).resumeToken === "function"
+  );
 }

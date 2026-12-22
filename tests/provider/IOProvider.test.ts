@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { type IOProvider, type Item, PayloadKind, type ResumableWritable } from "../../index.ts";
+import {
+  type IOProvider,
+  type Item,
+  PayloadKind,
+  type ResumableWritable,
+} from "../../index.ts";
 import {
   entryProperties,
   exampleContext,
@@ -9,7 +14,10 @@ import {
 
 describe("IOProvider contract", () => {
   test("setProperties applies framework fields and validated provider properties", async () => {
-    const provider = await exampleFactory.createProvider({ bucket: "b" }, exampleContext);
+    const provider = await exampleFactory.createProvider(
+      { bucket: "b" },
+      exampleContext,
+    );
     await writeEntry(provider, "a", "x");
     const lastModified = new Date(0);
     await provider.setProperties?.("a", {
@@ -22,7 +30,9 @@ describe("IOProvider contract", () => {
     expect(properties.contentType).toBe("text/plain");
     expect(properties.isContainer).toBe(false);
     expect(properties.properties).toEqual({ tag: "t" });
-    await expect(provider.setProperties?.("a", { properties: { tag: 1 } })).rejects.toThrow();
+    await expect(
+      provider.setProperties?.("a", { properties: { tag: 1 } }),
+    ).rejects.toThrow();
   });
 
   test("optional members may be absent", () => {
@@ -30,8 +40,14 @@ describe("IOProvider contract", () => {
       kind: PayloadKind.Js,
       async [Symbol.asyncDispose]() {},
       getProperties: async () => entryProperties(undefined),
-      getReadableStream: async () => ({ kind: PayloadKind.Js, stream: new ReadableStream() }),
-      getWritableStream: async () => ({ kind: PayloadKind.Js, stream: new WritableStream() }),
+      getReadableStream: async () => ({
+        kind: PayloadKind.Js,
+        stream: new ReadableStream(),
+      }),
+      getWritableStream: async () => ({
+        kind: PayloadKind.Js,
+        stream: new WritableStream(),
+      }),
     };
     expect(minimal.list).toBeUndefined();
     expect(minimal.delete).toBeUndefined();
@@ -47,8 +63,14 @@ describe("IOProvider contract", () => {
       kind: PayloadKind.Js,
       async [Symbol.asyncDispose]() {},
       getProperties: async () => entryProperties(undefined),
-      getReadableStream: async () => ({ kind: PayloadKind.Js, stream: new ReadableStream() }),
-      getWritableStream: async () => ({ kind: PayloadKind.Js, stream: new WritableStream() }),
+      getReadableStream: async () => ({
+        kind: PayloadKind.Js,
+        stream: new ReadableStream(),
+      }),
+      getWritableStream: async () => ({
+        kind: PayloadKind.Js,
+        stream: new WritableStream(),
+      }),
       getNativeLocator: async (path, opts) =>
         opts?.write
           ? undefined
@@ -57,16 +79,23 @@ describe("IOProvider contract", () => {
     expect(await provider.getNativeLocator?.("a.mp4")).toBe(
       "https://example.com/a.mp4?expires=900",
     );
-    expect(await provider.getNativeLocator?.("a.mp4", { expiresInSec: 60 })).toBe(
-      "https://example.com/a.mp4?expires=60",
-    );
-    expect(await provider.getNativeLocator?.("a.mp4", { write: true })).toBeUndefined();
+    expect(
+      await provider.getNativeLocator?.("a.mp4", { expiresInSec: 60 }),
+    ).toBe("https://example.com/a.mp4?expires=60");
+    expect(
+      await provider.getNativeLocator?.("a.mp4", { write: true }),
+    ).toBeUndefined();
   });
 
   test("a writable's resume token reopens the write at the committed offset", async () => {
-    const provider = await exampleFactory.createProvider({ bucket: "b" }, exampleContext);
+    const provider = await exampleFactory.createProvider(
+      { bucket: "b" },
+      exampleContext,
+    );
     const first = await provider.getWritableStream("r");
-    const writer = (first.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const writer = (
+      first.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await writer.write({
       payload: { kind: PayloadKind.Js, data: new TextEncoder().encode("abc") },
     });
@@ -76,7 +105,9 @@ describe("IOProvider contract", () => {
 
     const resumed = await provider.getWritableStream("r", { resume: token });
     expect(resumed.startOffset).toBe(3);
-    const resumedWriter = (resumed.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+    const resumedWriter = (
+      resumed.stream as WritableStream<Item<PayloadKind.Js>>
+    ).getWriter();
     await resumedWriter.write({
       payload: { kind: PayloadKind.Js, data: new TextEncoder().encode("de") },
     });
