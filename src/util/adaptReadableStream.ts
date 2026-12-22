@@ -10,7 +10,10 @@ import type { PayloadKind } from "../item/payload/PayloadKind.ts";
  * per-item work at all). This is the ONE place a kind mismatch is decided -
  * once per stream, not once per item.
  */
-export function adaptReadableStream<From extends PayloadKind, To extends PayloadKind>(
+export function adaptReadableStream<
+  From extends PayloadKind,
+  To extends PayloadKind,
+>(
   stream: ReadableStream<ItemOfKind<From>>,
   fromKind: From,
   toKind: To,

@@ -8,20 +8,29 @@ import {
 } from "../../index.ts";
 
 function jsItem(text: string): Item<PayloadKind.Js> {
-  return { payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) } };
+  return {
+    payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+  };
 }
 
 describe("adaptReadableStream", () => {
   test("passes stream through untouched when kinds already match", () => {
     const original = new ReadableStream<Item<PayloadKind.Js>>();
-    const adapted = adaptReadableStream(original, PayloadKind.Js, PayloadKind.Js);
+    const adapted = adaptReadableStream(
+      original,
+      PayloadKind.Js,
+      PayloadKind.Js,
+    );
     expect(adapted).toBe(original);
   });
 
   test("converts each item once when kinds differ, preserving attributes", async () => {
     const source = new ReadableStream<Item<PayloadKind.Js>>({
       start(controller) {
-        controller.enqueue({ ...jsItem("hi"), attributes: { discontinuity: true, seq: 1 } });
+        controller.enqueue({
+          ...jsItem("hi"),
+          attributes: { discontinuity: true, seq: 1 },
+        });
         controller.close();
       },
     });
@@ -48,7 +57,12 @@ describe("adaptReadableStream", () => {
       },
     };
 
-    const adapted = adaptReadableStream(source, PayloadKind.Js, PayloadKind.Native, converter);
+    const adapted = adaptReadableStream(
+      source,
+      PayloadKind.Js,
+      PayloadKind.Native,
+      converter,
+    );
     const reader = adapted.getReader();
     const { value } = await reader.read();
     expect(value?.payload.kind).toBe(PayloadKind.Native);
@@ -65,7 +79,13 @@ describe("adaptReadableStream", () => {
         controller.enqueue(jsItem("x"));
       },
     });
-    const reader = adaptReadableStream(source, PayloadKind.Js, PayloadKind.Native).getReader();
-    await expect(reader.read()).rejects.toThrow("without an FFI-capable PayloadConverter");
+    const reader = adaptReadableStream(
+      source,
+      PayloadKind.Js,
+      PayloadKind.Native,
+    ).getReader();
+    await expect(reader.read()).rejects.toThrow(
+      "without an FFI-capable PayloadConverter",
+    );
   });
 });

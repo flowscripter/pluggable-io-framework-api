@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { PayloadKind, isSkippable, type Item, type StreamHandle } from "../../index.ts";
+import {
+  PayloadKind,
+  isSkippable,
+  type Item,
+  type StreamHandle,
+} from "../../index.ts";
 
 const jsHandle: StreamHandle<PayloadKind.Js> = {
   kind: PayloadKind.Js,

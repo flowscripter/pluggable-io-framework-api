@@ -19,7 +19,10 @@ const nativeHandle: StreamHandle<PayloadKind.Native> = {
 };
 
 describe("isFillReadable", () => {
-  const fill: FillReadable = { domains: [HOST_DOMAIN], readInto: async () => null };
+  const fill: FillReadable = {
+    domains: [HOST_DOMAIN],
+    readInto: async () => null,
+  };
 
   test("returns true for a native handle with readInto", () => {
     expect(isFillReadable(nativeHandle)).toBe(false);

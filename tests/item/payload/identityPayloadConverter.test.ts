@@ -1,8 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { HOST_DOMAIN, PayloadKind, identityPayloadConverter, type Item } from "../../../index.ts";
+import {
+  HOST_DOMAIN,
+  PayloadKind,
+  identityPayloadConverter,
+  type Item,
+} from "../../../index.ts";
 
 function jsItem(text: string): Item<PayloadKind.Js> {
-  return { payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) } };
+  return {
+    payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+  };
 }
 
 function nativeItem(): Item<PayloadKind.Native> {
@@ -29,15 +36,17 @@ describe("identityPayloadConverter", () => {
     const item = jsItem("a");
     expect(identityPayloadConverter(PayloadKind.Js).convert(item)).toBe(item);
     const native = nativeItem();
-    expect(identityPayloadConverter(PayloadKind.Native).convert(native)).toBe(native);
+    expect(identityPayloadConverter(PayloadKind.Native).convert(native)).toBe(
+      native,
+    );
   });
 
   test("throws when a kind change is requested", () => {
-    expect(() => identityPayloadConverter(PayloadKind.Native).convert(jsItem("a"))).toThrow(
-      'Cannot convert a "js" payload to "native"',
-    );
-    expect(() => identityPayloadConverter(PayloadKind.Js).convert(nativeItem())).toThrow(
-      'Cannot convert a "native" payload to "js"',
-    );
+    expect(() =>
+      identityPayloadConverter(PayloadKind.Native).convert(jsItem("a")),
+    ).toThrow('Cannot convert a "js" payload to "native"');
+    expect(() =>
+      identityPayloadConverter(PayloadKind.Js).convert(nativeItem()),
+    ).toThrow('Cannot convert a "native" payload to "js"');
   });
 });

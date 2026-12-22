@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { PayloadKind, fromWebReadableStream, toWebReadableStream } from "../../index.ts";
+import {
+  PayloadKind,
+  fromWebReadableStream,
+  toWebReadableStream,
+} from "../../index.ts";
 
 describe("Web Streams interop adapters", () => {
   test("fromWebReadableStream then toWebReadableStream round-trips bytes", async () => {
@@ -25,6 +29,8 @@ describe("Web Streams interop adapters", () => {
       },
     });
     const { value } = await fromWebReadableStream(source).getReader().read();
-    expect(value).toEqual({ payload: { kind: PayloadKind.Js, data: new Uint8Array([1]) } });
+    expect(value).toEqual({
+      payload: { kind: PayloadKind.Js, data: new Uint8Array([1]) },
+    });
   });
 });

@@ -10,7 +10,8 @@ import type { PayloadKind } from "../item/payload/PayloadKind.ts";
  */
 export interface StreamHandle<K extends PayloadKind = PayloadKind> {
   readonly kind: K;
-  readonly stream: ReadableStream<ItemOfKind<K>> | WritableStream<ItemOfKind<K>>;
+  readonly stream:
+    ReadableStream<ItemOfKind<K>> | WritableStream<ItemOfKind<K>>;
 
   /**
    * Whether the stream has a natural end. Defaults to `true`; `false` marks

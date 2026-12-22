@@ -21,7 +21,9 @@ export interface NativePayload {
    * Per-consumer annotations. `registrations` holds memory registrations
    * keyed by the registrar's id (e.g. `"fabric:verbs;mlx5_0"`).
    */
-  readonly descriptor?: { readonly registrations?: Readonly<Record<string, unknown>> };
+  readonly descriptor?: {
+    readonly registrations?: Readonly<Record<string, unknown>>;
+  };
   release(): void;
 }
 

@@ -37,7 +37,10 @@ describe("PayloadConverter", () => {
         }
         return {
           attributes: item.attributes,
-          payload: { kind: PayloadKind.Js, data: new Uint8Array(item.payload.length) },
+          payload: {
+            kind: PayloadKind.Js,
+            data: new Uint8Array(item.payload.length),
+          },
         };
       },
     };

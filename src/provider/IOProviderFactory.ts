@@ -78,7 +78,13 @@ export interface IOProviderFactory<
    * {@link LocationTarget}. The factory performs any protocol-specific join
    * of `path` and `filename` - callers never join.
    */
-  toProviderInputs(location: TLocation): { config: TConfig; target: LocationTarget };
+  toProviderInputs(location: TLocation): {
+    config: TConfig;
+    target: LocationTarget;
+  };
 
-  createProvider(config: TConfig, context: ProviderContext): Promise<IOProvider<K>>;
+  createProvider(
+    config: TConfig,
+    context: ProviderContext,
+  ): Promise<IOProvider<K>>;
 }

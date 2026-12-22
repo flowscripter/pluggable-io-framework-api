@@ -34,7 +34,9 @@ describe("IOProviderFactory contract", () => {
   test("location strings map onto each LocationTarget variant", () => {
     const parse = (input: unknown) =>
       exampleFactory.toProviderInputs(exampleLocationSchema.parse(input));
-    const raw = exampleFactory.parseLocationString("example://bucket/dir") as object;
+    const raw = exampleFactory.parseLocationString(
+      "example://bucket/dir",
+    ) as object;
     expect(raw).toEqual({ bucket: "bucket", path: "dir" });
     expect(parse(raw)).toEqual({
       config: { bucket: "bucket" },
@@ -52,13 +54,18 @@ describe("IOProviderFactory contract", () => {
   });
 
   test("example factory validates config and round-trips a write/read", async () => {
-    const provider = await exampleFactory.createProvider({ bucket: "b" }, exampleContext);
+    const provider = await exampleFactory.createProvider(
+      { bucket: "b" },
+      exampleContext,
+    );
     await writeEntry(provider, "hello.txt", "hello");
 
     const readable = await provider.getReadableStream("hello.txt");
     expect(readable.bounded).toBe(true);
     expect(readable.payloadType).toBe(BYTES_PAYLOAD_TYPE);
-    const reader = (readable.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+    const reader = (
+      readable.stream as ReadableStream<Item<PayloadKind.Js>>
+    ).getReader();
     const { value } = await reader.read();
     expect(value?.payload.kind).toBe(PayloadKind.Js);
     expect(new TextDecoder().decode(value?.payload.data)).toBe("hello");
@@ -67,6 +74,8 @@ describe("IOProviderFactory contract", () => {
   });
 
   test("createProvider rejects invalid config", async () => {
-    await expect(exampleFactory.createProvider({} as never, exampleContext)).rejects.toThrow();
+    await expect(
+      exampleFactory.createProvider({} as never, exampleContext),
+    ).rejects.toThrow();
   });
 });

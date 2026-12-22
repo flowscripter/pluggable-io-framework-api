@@ -12,7 +12,10 @@ export interface BufferLease {
   readonly domain: string;
   readonly descriptor?: NativePayload["descriptor"];
   /** Commits the first `length` bytes of the buffer to the sink. */
-  commit(length: number, attributes?: Readonly<Record<string, unknown>>): Promise<void>;
+  commit(
+    length: number,
+    attributes?: Readonly<Record<string, unknown>>,
+  ): Promise<void>;
   /** Abandons the lease without committing. Idempotent. */
   release(): void;
 }

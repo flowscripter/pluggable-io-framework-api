@@ -1,4 +1,7 @@
-import type { EntryProperties, EntryPropertyChanges } from "./EntryProperties.ts";
+import type {
+  EntryProperties,
+  EntryPropertyChanges,
+} from "./EntryProperties.ts";
 import type { PayloadKind } from "../item/payload/PayloadKind.ts";
 import type { MultipartWriter } from "../stream/MultipartWriter.ts";
 import type { ResumeToken } from "../capability/ResumableWritable.ts";
@@ -123,8 +126,16 @@ export interface IOProvider<K extends PayloadKind = PayloadKind> {
    * (which may still use `directCopy`/`directMove` per entry).
    */
   readonly supportsRecursiveDirectTransfer?: boolean;
-  directCopy?(sourcePath: string, destPath: string, telemetry?: TransferTelemetry): Promise<void>;
-  directMove?(sourcePath: string, destPath: string, telemetry?: TransferTelemetry): Promise<void>;
+  directCopy?(
+    sourcePath: string,
+    destPath: string,
+    telemetry?: TransferTelemetry,
+  ): Promise<void>;
+  directMove?(
+    sourcePath: string,
+    destPath: string,
+    telemetry?: TransferTelemetry,
+  ): Promise<void>;
 
   /**
    * Returns a locator for the entry at `path` that a native tool (ffprobe,
